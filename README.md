@@ -101,7 +101,7 @@
 ### 1. Скачать проект
 
 ```bash
-git clone --branch develop --single-branch https://github.com/urapexxx/project-RGAU-MSHA.git
+git clone --branch develop --single-branch https://github.com/zvonkk/project-RGAU-MSHA.git
 cd project-RGAU-MSHA
 ```
 
