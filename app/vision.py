@@ -3,8 +3,8 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageOps
 
-MIN_PHOTO_SCORE = .72
-MIN_CLASS_SCORE = .90
+MIN_PHOTO_SCORE = 0.72
+MIN_CLASS_SCORE = 0.90
 
 
 def prepare(raw):
@@ -29,9 +29,10 @@ def features(image):
     vector = []
     for row in range(0, 96, 24):
         for col in range(0, 96, 24):
-            tile = np.s_[row:row + 24, col:col + 24]
-            histogram, _ = np.histogram(angle[tile], bins=9, range=(0, np.pi),
-                                        weights=strength[tile])
+            tile = np.s_[row : row + 24, col : col + 24]
+            histogram, _ = np.histogram(
+                angle[tile], bins=9, range=(0, np.pi), weights=strength[tile]
+            )
             vector.extend(histogram / max(histogram.sum(), 1e-6))
             for channel in range(3):
                 values = hsv[tile][..., channel]
@@ -52,13 +53,13 @@ def looks_like_screen(image):
     color = (pixels.max(axis=2) - dark > 22).mean()
     white = (dark > 235).mean()
     texture = (np.abs(np.diff(pixels, axis=0)).mean(axis=2) > 9).mean()
-    return (white > .72 and color < .12) or (color < .07 and texture < .10)
+    return (white > 0.72 and color < 0.12) or (color < 0.07 and texture < 0.10)
 
 
 def photo_status(gate, image):
     if looks_like_screen(image):
         return "screen"
     score = gate.predict_proba([features(image)])[0, list(gate.classes_).index(1)]
-    if score >= .8:
+    if score >= 0.8:
         return "accept"
-    return "outside" if score <= .2 else "uncertain"
+    return "outside" if score <= 0.2 else "uncertain"
